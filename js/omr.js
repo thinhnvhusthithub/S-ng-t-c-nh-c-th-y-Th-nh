@@ -25,6 +25,12 @@
   }
 
   function findStaves(bin, w, h) {
+    // lượt 1: dòng nhạc dài; lượt 2: dòng cuối ngắn (ngoài vùng đã tìm được)
+    const staves = groupLines(bin, w, h, w * 0.25, []);
+    return staves.concat(groupLines(bin, w, h, w * 0.08, staves)).sort((a, b) => a.lines[0].y - b.lines[0].y);
+  }
+
+  function groupLines(bin, w, h, minRun, done) {
     // dòng kẻ: hàng có đoạn đen dài (cho phép đứt vài điểm)
     const rows = [];
     for (let y = 0; y < h; y++) {
@@ -36,7 +42,8 @@
           if (run > best) { best = run; x0 = start; x1 = x; }
         } else if (run && ++gapLen > 2) run = 0;
       }
-      if (best > w * 0.25) rows.push({ y, x0, x1 });
+      const taken = done.some((s) => y > s.lines[0].y - 3 * s.gap && y < s.lines[4].y + 3 * s.gap);
+      if (best > minRun && !taken) rows.push({ y, x0, x1 });
     }
     const lines = [];
     for (const r of rows) {
