@@ -14,7 +14,7 @@
   <section>
     <h2>1. Giai điệu</h2>
     <div class="row">
-            <label>Tốc độ (BPM) <input id="bpm" type="number" value="90" min="40" max="999"></label>
+      <label>Tốc độ (BPM) <input id="bpm" type="number" value="90" min="40" max="999"></label>
       <label>Làm tròn đến <select id="grid"><option value="0.5">móc đơn</option><option value="0.25">móc kép</option></select></label>
       <label>Nhịp <select id="meter"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option></select></label>
     </div>
@@ -22,6 +22,11 @@
       <button id="record">🎤 Thu âm</button>
       <label>hoặc chọn file ghi âm <input id="file" type="file" accept="audio/*"></label>
     </div>
+    <div class="row">
+      <label>hoặc đọc từ ảnh bản nhạc <input id="image" type="file" accept="image/*"></label>
+    </div>
+    <p><small>Ảnh in rõ, chụp thẳng, một bè, khóa Sol. Đọc xong hãy đối chiếu và sửa nốt bên dưới.</small></p>
+    <img id="preview" alt="Ảnh bản nhạc đã tải" hidden style="max-width:100%">
     <label>Nốt nhạc (sửa trực tiếp được; ví dụ <code>C4 D4:0.5 R F#4:2</code>, số là số phách)
       <textarea id="notes" rows="4">C4 D4 E4 G4 A4 G4 E4:2 D4 E4 G4 A4 G4 E4 D4:2</textarea></label>
   </section>
@@ -58,6 +63,7 @@
 <script src="js/pitch.js"></script>
 <script src="js/music.js"></script>
 <script src="js/lyrics.js"></script>
+<script src="js/omr.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

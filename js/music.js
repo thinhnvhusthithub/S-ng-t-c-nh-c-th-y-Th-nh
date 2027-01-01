@@ -10,8 +10,8 @@
       const m = tok.match(/^(?:([A-Ga-g])([#b]?)(\d)|[Rr])(?::(\d+(?:\.\d+)?))?$/);
       if (!m) throw new Error(`Không hiểu nốt "${tok}". Ví dụ đúng: C4, F#4:0.5, Bb3:2, R:1`);
       const beats = m[4] ? Number(m[4]) : 1;
-            if (beats <= 0 || beats > 1000 || !Number.isInteger(beats * 4))
-        throw new Error(`Trường độ của "${tok}" phải là bội số của 0.25, từ 0.25 đến 16`);
+      if (beats <= 0 || beats > 1000 || !Number.isInteger(beats * 4))
+        throw new Error(`Trường độ của "${tok}" phải là bội số của 0.25, từ 0.25 đến 1000`);
       const midi = m[1]
         ? 12 * (Number(m[3]) + 1) + PC[m[1].toUpperCase()] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0)
         : null;

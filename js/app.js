@@ -8,7 +8,7 @@
     title: $("title").value || "Bài hát mới",
     composer: $("composer").value,
     beatsPerBar: Number($("meter").value),
-        bpm: Math.min(999, Math.max(40, Number($("bpm").value) || 90)),
+    bpm: Math.min(999, Math.max(40, Number($("bpm").value) || 90)),
     program: Number($("instrument").value),
     lyrics: $("lyrics").value,
   });
@@ -34,7 +34,7 @@
     say("Đang phân tích…");
     try {
       const audio = await ctx().decodeAudioData(await blob.arrayBuffer());
-            if (audio.duration > 420) return say("Đoạn ghi dài quá 7 phút, hãy cắt ngắn hơn.", true);
+      if (audio.duration > 420) return say("Đoạn ghi dài quá 7 phút, hãy cắt ngắn hơn.", true);
       await new Promise((r) => setTimeout(r, 30));
       const found = Pitch.transcribe(audio.getChannelData(0), audio.sampleRate, settings().bpm, Number($("grid").value));
       if (!found.length) return say("Không nghe rõ giai điệu. Hãy hát to hơn, ở nơi yên tĩnh.", true);
@@ -45,6 +45,70 @@
       say("Không đọc được âm thanh: " + e.message, true);
     }
   }
+
+  // Đọc ảnh bản nhạc -> nốt
+  function toCanvas(img, angle) {
+    const k = Math.min(1, 2400 / img.naturalWidth);
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate((angle * Math.PI) / 180);
+    g.drawImage(img, -c.width / 2, -c.height / 2, c.width, c.height);
+    const px = g.getImageData(0, 0, c.width, c.height).data;
+    const gray = new Uint8Array(c.width * c.height);
+    for (let i = 0; i < gray.length; i++) gray[i] = (px[i * 4] * 3 + px[i * 4 + 1] * 6 + px[i * 4 + 2]) / 10;
+    return { gray, w: c.width, h: c.height };
+  }
+  // Góc nghiêng: góc làm các dòng kẻ dồn gọn vào ít hàng nhất
+  function skew({ gray, w, h }) {
+    let best = 0, bestScore = -1;
+    for (let a = -4; a <= 4; a += 0.25) {
+      const t = Math.tan((a * Math.PI) / 180);
+      const rows = new Float64Array(h);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x += 3) {
+          if (gray[y * w + x] > 150) continue;
+          const yy = Math.round(y + (x - w / 2) * t);
+          if (yy >= 0 && yy < h) rows[yy]++;
+        }
+      let score = 0;
+      for (const v of rows) score += v * v;
+      if (score > bestScore * 1.02 || bestScore < 0) { best = a; bestScore = score; }
+      else if (score > bestScore && Math.abs(a) < Math.abs(best)) { best = a; bestScore = score; }
+    }
+    return best;
+  }
+
+  $("image").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    say("Đang đọc ảnh…");
+    try {
+      const url = URL.createObjectURL(file);
+      const img = $("preview");
+      img.src = url;
+      await img.decode();
+      img.hidden = false;
+      await new Promise((r) => setTimeout(r, 30));
+      let data = toCanvas(img, 0);
+      const angle = skew(data);
+      if (Math.abs(angle) >= 0.25) data = toCanvas(img, angle);
+      const found = OMR.recognize(data.gray, data.w, data.h);
+      if (!found.notes.some((n) => n.midi !== null))
+        return say("Không tìm thấy nốt. Hãy dùng ảnh rõ hơn, chụp thẳng, chỉ gồm phần bản nhạc.", true);
+      $("notes").value = Music.formatNotes(found.notes);
+      $("lyrics").value = "";
+      render();
+      say(`Đọc được ${found.staves} dòng nhạc. Hãy đối chiếu với ảnh, chọn BPM rồi bấm Phát.`);
+    } catch (err) {
+      say("Không đọc được ảnh: " + err.message, true);
+    }
+    e.target.value = "";
+  };
 
   // 4 tiếng gõ đếm nhịp trước khi thu
   function countIn(bpm) {
@@ -104,7 +168,7 @@
       await ctx().resume();
       say("Đang tải tiếng nhạc cụ…");
       const s = new ABCJS.synth.CreateSynth();
-           await s.init({ visualObj: visual, audioContext: ctx(), options: {} });
+      await s.init({ visualObj: visual, audioContext: ctx(), options: {} });
       await s.prime();
       synth = s;
       s.start();
