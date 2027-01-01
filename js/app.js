@@ -19,6 +19,11 @@
   };
 
   function render() {
+    if (document.body.dataset.mode === "nghich" && !$("notes").value.trim()) {
+      $("paper").innerHTML = "";
+      say("Hãy chọn ảnh bản nhạc.");
+      return null;
+    }
     try {
       const visual = ABCJS.renderAbc("paper", Music.toAbc(notes(), settings()), { responsive: "resize", staffwidth: 700 })[0];
       say("");
@@ -38,6 +43,7 @@
       await new Promise((r) => setTimeout(r, 30));
       const found = Pitch.transcribe(audio.getChannelData(0), audio.sampleRate, settings().bpm, Number($("grid").value));
       if (!found.length) return say("Không nghe rõ giai điệu. Hãy hát to hơn, ở nơi yên tĩnh.", true);
+      setMode("thuan");
       $("notes").value = Music.formatNotes(found);
       $("lyrics").value = "";
       render();
@@ -100,6 +106,7 @@
       const found = OMR.recognize(data.gray, data.w, data.h);
       if (!found.notes.some((n) => n.midi !== null))
         return say("Không tìm thấy nốt. Hãy dùng ảnh rõ hơn, chụp thẳng, chỉ gồm phần bản nhạc.", true);
+      setMode("nghich");
       $("notes").value = Music.formatNotes(found.notes);
       $("lyrics").value = "";
       render();
@@ -244,7 +251,26 @@
     }
   };
 
+  // Hai chiều dùng riêng ô nốt và lời
+  const saved = { thuan: { notes: $("notes").value, lyrics: "" }, nghich: { notes: "", lyrics: "" } };
+  function setMode(mode) {
+    const old = document.body.dataset.mode;
+    if (mode === old) return;
+    if (recorder) recorder.stop();
+    stop();
+    saved[old] = { notes: $("notes").value, lyrics: $("lyrics").value };
+    document.body.dataset.mode = mode;
+    $("notes").value = saved[mode].notes;
+    $("lyrics").value = saved[mode].lyrics;
+    for (const b of document.querySelectorAll("[data-go]")) b.setAttribute("aria-pressed", b.dataset.go === mode);
+    history.replaceState(null, "", "#" + mode);
+    say("");
+    render();
+  }
+  for (const b of document.querySelectorAll("[data-go]")) b.onclick = () => setMode(b.dataset.go);
+
   for (const name of Object.keys(Lyrics.THEMES)) $("theme").add(new Option(name, name));
   for (const id of ["title", "composer", "meter", "bpm", "instrument", "notes", "lyrics"]) $(id).addEventListener("change", render);
   render();
+  if (location.hash === "#nghich") setMode("nghich");
 })();

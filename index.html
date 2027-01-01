@@ -6,32 +6,36 @@
 <title>Nhạc Studio – Ngân nga thành bản nhạc</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-mode="thuan">
 <main>
   <h1>Nhạc Studio</h1>
-  <p>Ngân nga giai điệu → nốt nhạc → nghe bằng nhạc cụ → phổ lời → tải PDF.</p>
+  <nav class="modes">
+    <button type="button" data-go="thuan" aria-pressed="true">🎤 Chiều thuận<small>Giai điệu → Bản nhạc</small></button>
+    <button type="button" data-go="nghich" aria-pressed="false">🖼️ Chiều nghịch<small>Ảnh bản nhạc → Âm thanh</small></button>
+  </nav>
 
   <section>
-    <h2>1. Giai điệu</h2>
+    <h2 class="thuan">1. Giai điệu</h2>
+    <h2 class="nghich">1. Ảnh bản nhạc</h2>
     <div class="row">
       <label>Tốc độ (BPM) <input id="bpm" type="number" value="90" min="40" max="999"></label>
-      <label>Làm tròn đến <select id="grid"><option value="0.5">móc đơn</option><option value="0.25">móc kép</option></select></label>
+      <label class="thuan">Làm tròn đến <select id="grid"><option value="0.5">móc đơn</option><option value="0.25">móc kép</option></select></label>
       <label>Nhịp <select id="meter"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option></select></label>
     </div>
-    <div class="row">
+    <div class="row thuan">
       <button id="record">🎤 Thu âm</button>
       <label>hoặc chọn file ghi âm <input id="file" type="file" accept="audio/*"></label>
     </div>
-    <div class="row">
-      <label>hoặc đọc từ ảnh bản nhạc <input id="image" type="file" accept="image/*"></label>
+    <div class="row nghich">
+      <label>Chọn ảnh bản nhạc <input id="image" type="file" accept="image/*"></label>
     </div>
-    <p><small>Ảnh in rõ, chụp thẳng, một bè, khóa Sol. Đọc xong hãy đối chiếu và sửa nốt bên dưới.</small></p>
-    <img id="preview" alt="Ảnh bản nhạc đã tải" hidden style="max-width:100%">
+    <p class="nghich"><small>Ảnh in rõ, chụp thẳng, một bè, khóa Sol. Đọc xong hãy đối chiếu và sửa nốt bên dưới.</small></p>
+    <img class="nghich" id="preview" alt="Ảnh bản nhạc đã tải" hidden style="max-width:100%">
     <label>Nốt nhạc (sửa trực tiếp được; ví dụ <code>C4 D4:0.5 R F#4:2</code>, số là số phách)
       <textarea id="notes" rows="4">C4 D4 E4 G4 A4 G4 E4:2 D4 E4 G4 A4 G4 E4 D4:2</textarea></label>
   </section>
 
-  <section>
+  <section class="thuan">
     <h2>2. Lời bài hát</h2>
     <div class="row">
       <label>Chủ đề <select id="theme"></select></label>
@@ -41,7 +45,8 @@
   </section>
 
   <section>
-    <h2>3. Bản nhạc</h2>
+    <h2 class="thuan">3. Bản nhạc</h2>
+    <h2 class="nghich">2. Nghe bản nhạc</h2>
     <div class="row">
       <label>Tên bài <input id="title" value="Bài hát mới"></label>
       <label>Tác giả <input id="composer"></label>

@@ -10,3 +10,9 @@ textarea{display:block;width:100%}
 button{background:#1f5f8b;color:#fff;border:0;cursor:pointer}
 button:disabled{opacity:.5}
 #status{min-height:1.5em;color:#1f5f8b}#status.bad{color:#b00020}
+body[data-mode=thuan] .nghich,body[data-mode=nghich] .thuan{display:none}
+.modes{display:flex;gap:8px;margin:12px 0 16px}
+.modes button{flex:1;padding:10px;background:#fff;color:#1f5f8b;border:2px solid #1f5f8b;font-weight:600}
+.modes button[aria-pressed=true]{background:#1f5f8b;color:#fff}
+.modes small{display:block;font-weight:400}
+input[type=file]{max-width:100%}
