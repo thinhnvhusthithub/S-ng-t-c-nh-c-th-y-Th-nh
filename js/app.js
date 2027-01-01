@@ -34,7 +34,7 @@
     say("Đang phân tích…");
     try {
       const audio = await ctx().decodeAudioData(await blob.arrayBuffer());
-      if (audio.duration > 180) return say("Đoạn ghi dài quá 3 phút, hãy cắt ngắn hơn.", true);
+            if (audio.duration > 420) return say("Đoạn ghi dài quá 7 phút, hãy cắt ngắn hơn.", true);
       await new Promise((r) => setTimeout(r, 30));
       const found = Pitch.transcribe(audio.getChannelData(0), audio.sampleRate, settings().bpm, Number($("grid").value));
       if (!found.length) return say("Không nghe rõ giai điệu. Hãy hát to hơn, ở nơi yên tĩnh.", true);
