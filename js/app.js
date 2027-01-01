@@ -104,7 +104,7 @@
       await ctx().resume();
       say("Đang tải tiếng nhạc cụ…");
       const s = new ABCJS.synth.CreateSynth();
-      await s.init({ visualObj: visual, audioContext: ctx() });
+           await s.init({ visualObj: visual, audioContext: ctx(), options: {} });
       await s.prime();
       synth = s;
       s.start();
