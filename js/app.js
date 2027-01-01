@@ -8,7 +8,7 @@
     title: $("title").value || "Bài hát mới",
     composer: $("composer").value,
     beatsPerBar: Number($("meter").value),
-    bpm: Math.min(200, Math.max(40, Number($("bpm").value) || 90)),
+        bpm: Math.min(999, Math.max(40, Number($("bpm").value) || 90)),
     program: Number($("instrument").value),
     lyrics: $("lyrics").value,
   });
